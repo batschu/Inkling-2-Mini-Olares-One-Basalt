@@ -1,0 +1,26 @@
+[Unit]
+Description=llama.cpp: Inkling 2 Mini NVFP4 + DSpark (OpenAI API on :8080)
+After=network-online.target nvidia-persistenced.service olares-perfmode.service
+Wants=network-online.target
+
+[Service]
+User=olares
+Group=olares
+# Alternative GGUF stack: NVFP4 weights, DSpark n=3, FP8 KV cache, CUDA graph optimisation.
+Environment=GGML_CUDA_GRAPH_OPT=1
+ExecStart=/opt/llama.cpp/build/bin/llama-server \
+  --model /srv/models/opt/Inkling-2-Mini-NVFP4.gguf \
+  --mmproj /srv/models/Inkling-2-Mini-GGUF/mmproj-F16.gguf \
+  --alias inkling-2-mini \
+  -md /srv/models/Inkling-2-Mini-GGUF/Mainline_Support/dspark-Inkling-2-Mini-Q8_0.gguf -ngld 999 \
+  --spec-type draft-dspark --spec-draft-n-max 3 \
+  --jinja --ctx-size 131072 --parallel 1 --n-gpu-layers 999 --fit off --flash-attn on \
+  --cache-type-k f8_e4m3 --cache-type-v f8_e4m3 --cache-ram 16384 \
+  --temp 1.0 --top-p 1.0 --top-k 0 --min-p 0 \
+  --threads 2 \
+  --host 0.0.0.0 --port 8080 --api-key-file /etc/llama/api-key --metrics
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

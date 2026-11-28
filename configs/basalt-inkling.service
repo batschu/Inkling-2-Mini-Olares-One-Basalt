@@ -1,0 +1,26 @@
+[Unit]
+Description=Basalt: Inkling 2 Mini Concise NVFP4-MX8 + DFlash2 1M KV (OpenAI API on :8080)
+After=network-online.target nvidia-persistenced.service olares-perfmode.service
+Wants=network-online.target
+
+[Service]
+User=olares
+Group=olares
+ExecStart=/opt/basalt/bin/basalt serve /srv/models/basalt/Inkling-2-Mini-Concise-NVFP4-MX8-DFlash2.basalt \
+  --alias inkling-2-mini \
+  --host 0.0.0.0 --port 8080 \
+  --api-key-file /etc/llama/api-key \
+  --allowed-host "*" \
+  --vision dynamic \
+  --max-context 1048576 \
+  --kv fp8 \
+  --pool-affinity auto \
+  --vram-reserve-mib 512 \
+  --conversation-cache-mib 16384
+Restart=on-failure
+RestartSec=5
+LimitMEMLOCK=infinity
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
